@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://air-governance-framework.finos.org/calm/control-requirement",
+  "title": "FINOS AI Governance Framework Control Requirement",
+  "description": "Schema for AI Governance Framework control configurations",
+  "type": "object",
+  "properties": {
+    "$id": {
+      "type": "string",
+      "format": "uri"
+    },
+    "control-id": {
+      "type": "string",
+      "pattern": "^AIR-(PREV|DET|CORR)-[0-9]{3}$"
+    },
+    "control-name": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "enum": ["Preventative", "Detective", "Corrective"]
+    },
+    "description": {
+      "type": "string"
+    },
+    "reference-url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "threats-mitigated": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "implementation-requirements": {
+      "type": "object"
+    }
+  },
+  "required": ["$id", "control-id", "control-name", "category", "description"]
+}

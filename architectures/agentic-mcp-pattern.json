@@ -1,0 +1,489 @@
+{
+  "$schema": "https://calm.finos.org/release/1.0-rc1/meta/calm.json",
+  "version": "1.0.0",
+  "name": "Agentic AI with MCP Architecture",
+  "description": "Enterprise-ready agentic AI architecture using Model Context Protocol (MCP) with embedded FINOS AI Governance Framework controls",
+  "nodes": [
+    {
+      "unique-id": "ai-agent",
+      "node-type": "service",
+      "name": "AI Agent Application",
+      "description": "The AI agent that processes user requests and orchestrates tool calls via MCP",
+      "interfaces": [
+        {
+          "unique-id": "agent-user-interface",
+          "name": "User Interface",
+          "protocol": "HTTPS",
+          "port": 443
+        },
+        {
+          "unique-id": "agent-mcp-client",
+          "name": "MCP Client Interface",
+          "protocol": "HTTPS",
+          "port": 443
+        }
+      ],
+      "controls": [
+        "https://air-governance-framework.finos.org/calm/AIR-DET-004",
+        "https://air-governance-framework.finos.org/calm/AIR-DET-005",
+        "https://air-governance-framework.finos.org/calm/AIR-CORR-001",
+        "https://air-governance-framework.finos.org/calm/AIR-DET-021"
+      ],
+      "metadata": {
+        "data-classification": "internal",
+        "deployment-model": "kubernetes",
+        "runtime": "python",
+        "llm-provider": "anthropic-claude"
+      }
+    },
+    {
+      "unique-id": "mcp-proxy",
+      "node-type": "gateway",
+      "name": "MCP Security Proxy",
+      "description": "Security and governance proxy for MCP server connections, implementing agent authority controls and audit",
+      "interfaces": [
+        {
+          "unique-id": "proxy-client-interface",
+          "name": "Client-Facing MCP Interface",
+          "protocol": "HTTPS",
+          "port": 8443
+        },
+        {
+          "unique-id": "proxy-server-interface",
+          "name": "Server-Facing MCP Interface",
+          "protocol": "HTTPS",
+          "port": 8444
+        }
+      ],
+      "controls": [
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-018",
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-019",
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-003",
+        "https://air-governance-framework.finos.org/calm/AIR-DET-004",
+        "https://air-governance-framework.finos.org/calm/AIR-DET-021"
+      ],
+      "metadata": {
+        "data-classification": "internal",
+        "deployment-model": "kubernetes",
+        "policy-engine": "OPA"
+      }
+    },
+    {
+      "unique-id": "mcp-server-database",
+      "node-type": "service",
+      "name": "Database MCP Server",
+      "description": "MCP server providing secure, governed access to enterprise databases",
+      "interfaces": [
+        {
+          "unique-id": "db-server-mcp",
+          "name": "MCP Server Interface",
+          "protocol": "HTTPS",
+          "port": 9001
+        }
+      ],
+      "controls": [
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-020",
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-019",
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-022",
+        "https://air-governance-framework.finos.org/calm/AIR-DET-004"
+      ],
+      "metadata": {
+        "data-classification": "confidential",
+        "deployment-model": "kubernetes",
+        "mcp-tools": ["query_database", "get_schema", "execute_query"],
+        "isolation-namespace": "mcp-database-server"
+      }
+    },
+    {
+      "unique-id": "mcp-server-filesystem",
+      "node-type": "service",
+      "name": "Filesystem MCP Server",
+      "description": "MCP server providing controlled access to enterprise file systems and document repositories",
+      "interfaces": [
+        {
+          "unique-id": "fs-server-mcp",
+          "name": "MCP Server Interface",
+          "protocol": "HTTPS",
+          "port": 9002
+        }
+      ],
+      "controls": [
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-020",
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-019",
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-022",
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-002",
+        "https://air-governance-framework.finos.org/calm/AIR-DET-004"
+      ],
+      "metadata": {
+        "data-classification": "internal",
+        "deployment-model": "kubernetes",
+        "mcp-tools": ["read_file", "list_directory", "search_files"],
+        "mcp-resources": ["file", "directory"],
+        "isolation-namespace": "mcp-filesystem-server"
+      }
+    },
+    {
+      "unique-id": "mcp-server-api",
+      "node-type": "service",
+      "name": "API Integration MCP Server",
+      "description": "MCP server for integrating with external APIs and services",
+      "interfaces": [
+        {
+          "unique-id": "api-server-mcp",
+          "name": "MCP Server Interface",
+          "protocol": "HTTPS",
+          "port": 9003
+        }
+      ],
+      "controls": [
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-020",
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-019",
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-022",
+        "https://air-governance-framework.finos.org/calm/AIR-DET-004"
+      ],
+      "metadata": {
+        "data-classification": "internal",
+        "deployment-model": "kubernetes",
+        "mcp-tools": ["call_api", "get_api_schema"],
+        "isolation-namespace": "mcp-api-server"
+      }
+    },
+    {
+      "unique-id": "enterprise-database",
+      "node-type": "datastore",
+      "name": "Enterprise Database",
+      "description": "Enterprise PostgreSQL database containing business data",
+      "interfaces": [
+        {
+          "unique-id": "db-interface",
+          "name": "PostgreSQL Interface",
+          "protocol": "TCP",
+          "port": 5432
+        }
+      ],
+      "controls": [
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-002",
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-003"
+      ],
+      "metadata": {
+        "data-classification": "confidential",
+        "deployment-model": "managed-service",
+        "database-type": "postgresql"
+      }
+    },
+    {
+      "unique-id": "document-store",
+      "node-type": "datastore",
+      "name": "Document Repository",
+      "description": "Enterprise document storage system",
+      "interfaces": [
+        {
+          "unique-id": "doc-interface",
+          "name": "Document API",
+          "protocol": "HTTPS",
+          "port": 443
+        }
+      ],
+      "controls": [
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-002",
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-003"
+      ],
+      "metadata": {
+        "data-classification": "internal",
+        "deployment-model": "s3-compatible"
+      }
+    },
+    {
+      "unique-id": "external-api",
+      "node-type": "service",
+      "name": "External API Services",
+      "description": "Third-party API services for additional data and capabilities",
+      "interfaces": [
+        {
+          "unique-id": "external-api-interface",
+          "name": "REST API",
+          "protocol": "HTTPS",
+          "port": 443
+        }
+      ],
+      "controls": [
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-002"
+      ],
+      "metadata": {
+        "data-classification": "public",
+        "deployment-model": "external"
+      }
+    },
+    {
+      "unique-id": "audit-log-store",
+      "node-type": "datastore",
+      "name": "Audit Log Storage",
+      "description": "Immutable storage for audit logs and decision trails",
+      "interfaces": [
+        {
+          "unique-id": "audit-interface",
+          "name": "Log API",
+          "protocol": "HTTPS",
+          "port": 443
+        }
+      ],
+      "controls": [
+        "https://air-governance-framework.finos.org/calm/AIR-DET-005"
+      ],
+      "metadata": {
+        "data-classification": "restricted",
+        "deployment-model": "managed-service",
+        "immutable": true,
+        "retention-days": 365
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "rel-agent-to-proxy",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "ai-agent",
+            "interface": "agent-mcp-client"
+          },
+          "destination": {
+            "node": "mcp-proxy",
+            "interface": "proxy-client-interface"
+          }
+        }
+      },
+      "name": "Agent to MCP Proxy Connection",
+      "description": "Agent connects to MCP Proxy for governed tool access",
+      "protocol": "HTTPS",
+      "controls": [
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-003"
+      ],
+      "metadata": {
+        "authentication": "mTLS",
+        "encryption": "TLS-1.3"
+      }
+    },
+    {
+      "unique-id": "rel-proxy-to-db-server",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "mcp-proxy",
+            "interface": "proxy-server-interface"
+          },
+          "destination": {
+            "node": "mcp-server-database",
+            "interface": "db-server-mcp"
+          }
+        }
+      },
+      "name": "Proxy to Database MCP Server",
+      "description": "Proxy routes authorized database requests to MCP server",
+      "protocol": "HTTPS",
+      "controls": [
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-018",
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-003"
+      ],
+      "metadata": {
+        "authentication": "mTLS",
+        "policy-enforcement": true
+      }
+    },
+    {
+      "unique-id": "rel-proxy-to-fs-server",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "mcp-proxy",
+            "interface": "proxy-server-interface"
+          },
+          "destination": {
+            "node": "mcp-server-filesystem",
+            "interface": "fs-server-mcp"
+          }
+        }
+      },
+      "name": "Proxy to Filesystem MCP Server",
+      "description": "Proxy routes authorized filesystem requests to MCP server",
+      "protocol": "HTTPS",
+      "controls": [
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-018",
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-003"
+      ],
+      "metadata": {
+        "authentication": "mTLS",
+        "policy-enforcement": true
+      }
+    },
+    {
+      "unique-id": "rel-proxy-to-api-server",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "mcp-proxy",
+            "interface": "proxy-server-interface"
+          },
+          "destination": {
+            "node": "mcp-server-api",
+            "interface": "api-server-mcp"
+          }
+        }
+      },
+      "name": "Proxy to API MCP Server",
+      "description": "Proxy routes authorized API requests to MCP server",
+      "protocol": "HTTPS",
+      "controls": [
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-018",
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-003"
+      ],
+      "metadata": {
+        "authentication": "mTLS",
+        "policy-enforcement": true
+      }
+    },
+    {
+      "unique-id": "rel-db-server-to-database",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "mcp-server-database",
+            "interface": "db-server-mcp"
+          },
+          "destination": {
+            "node": "enterprise-database",
+            "interface": "db-interface"
+          }
+        }
+      },
+      "name": "MCP Server to Database",
+      "description": "MCP server executes validated queries on enterprise database",
+      "protocol": "TCP",
+      "controls": [
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-019"
+      ],
+      "metadata": {
+        "connection-pooling": true,
+        "query-validation": true
+      }
+    },
+    {
+      "unique-id": "rel-fs-server-to-docs",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "mcp-server-filesystem",
+            "interface": "fs-server-mcp"
+          },
+          "destination": {
+            "node": "document-store",
+            "interface": "doc-interface"
+          }
+        }
+      },
+      "name": "MCP Server to Document Store",
+      "description": "MCP server accesses documents with data filtering",
+      "protocol": "HTTPS",
+      "controls": [
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-019",
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-002"
+      ],
+      "metadata": {
+        "content-filtering": true,
+        "pii-detection": true
+      }
+    },
+    {
+      "unique-id": "rel-api-server-to-external",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "mcp-server-api",
+            "interface": "api-server-mcp"
+          },
+          "destination": {
+            "node": "external-api",
+            "interface": "external-api-interface"
+          }
+        }
+      },
+      "name": "MCP Server to External APIs",
+      "description": "MCP server calls external APIs with validation and filtering",
+      "protocol": "HTTPS",
+      "controls": [
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-019",
+        "https://air-governance-framework.finos.org/calm/AIR-PREV-002"
+      ],
+      "metadata": {
+        "rate-limiting": true,
+        "response-validation": true
+      }
+    },
+    {
+      "unique-id": "rel-agent-to-audit",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "ai-agent",
+            "interface": "agent-mcp-client"
+          },
+          "destination": {
+            "node": "audit-log-store",
+            "interface": "audit-interface"
+          }
+        }
+      },
+      "name": "Agent to Audit Logs",
+      "description": "Agent writes decision and action audit trail",
+      "protocol": "HTTPS",
+      "controls": [
+        "https://air-governance-framework.finos.org/calm/AIR-DET-021",
+        "https://air-governance-framework.finos.org/calm/AIR-DET-005"
+      ],
+      "metadata": {
+        "async-logging": true,
+        "immutable": true
+      }
+    },
+    {
+      "unique-id": "rel-proxy-to-audit",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "mcp-proxy",
+            "interface": "proxy-client-interface"
+          },
+          "destination": {
+            "node": "audit-log-store",
+            "interface": "audit-interface"
+          }
+        }
+      },
+      "name": "Proxy to Audit Logs",
+      "description": "Proxy writes policy decisions and authorization events",
+      "protocol": "HTTPS",
+      "controls": [
+        "https://air-governance-framework.finos.org/calm/AIR-DET-021",
+        "https://air-governance-framework.finos.org/calm/AIR-DET-005"
+      ],
+      "metadata": {
+        "async-logging": true,
+        "immutable": true
+      }
+    }
+  ],
+  "metadata": {
+    "framework": "FINOS AI Governance Framework",
+    "architecture-pattern": "agentic-mcp",
+    "created": "2025-10-23",
+    "version": "1.0.0",
+    "author": "FINOS Community",
+    "risk-tiers-addressed": [
+      "AIR-OP-024: Agent Action Authorization Bypass",
+      "AIR-OP-025: Tool Chain Manipulation and Injection",
+      "AIR-OP-026: MCP Server Supply Chain Compromise",
+      "AIR-OP-027: Agent State Persistence Poisoning",
+      "AIR-OP-028: Multi-Agent Trust Boundary Violations"
+    ]
+  }
+}

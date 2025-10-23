@@ -1,0 +1,28 @@
+{
+  "$schema": "https://air-governance-framework.finos.org/calm/control-requirement",
+  "$id": "https://air-governance-framework.finos.org/calm/AIR-PREV-022",
+  "control-id": "AIR-PREV-022",
+  "control-name": "Multi-Agent Isolation and Segmentation",
+  "category": "Preventative",
+  "description": "Implement isolation and segmentation between multiple AI agents",
+  "reference-url": "https://air-governance-framework.finos.org/mitigations/mi-22_multi-agent-isolation-and-segmentation.html",
+  "threats-mitigated": ["AIR-OP-028"],
+  "implementation-requirements": {
+    "isolation": {
+      "namespace-separation": true,
+      "memory-isolation": true,
+      "process-isolation": true
+    },
+    "communication-controls": {
+      "explicit-channels-only": true,
+      "message-validation": true,
+      "rate-limiting": true
+    },
+    "resource-boundaries": {
+      "cpu-limits": true,
+      "memory-limits": true,
+      "storage-quotas": true,
+      "network-policies": true
+    }
+  }
+}

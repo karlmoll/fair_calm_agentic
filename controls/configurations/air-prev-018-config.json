@@ -1,0 +1,29 @@
+{
+  "$schema": "https://air-governance-framework.finos.org/calm/control-requirement",
+  "$id": "https://air-governance-framework.finos.org/calm/AIR-PREV-018",
+  "control-id": "AIR-PREV-018",
+  "control-name": "Agent Authority Least Privilege Framework",
+  "category": "Preventative",
+  "description": "Implement least privilege principles for AI agent actions and tool access",
+  "reference-url": "https://air-governance-framework.finos.org/mitigations/mi-18_agent-authority-least-privilege-framework.html",
+  "threats-mitigated": ["AIR-OP-024"],
+  "implementation-requirements": {
+    "authorization": {
+      "policy-engine": "OPA",
+      "policy-format": "Rego",
+      "default-action": "deny",
+      "explicit-permissions": true
+    },
+    "agent-permissions": {
+      "scope-based": true,
+      "time-limited": true,
+      "revocable": true,
+      "audit-required": true
+    },
+    "tool-restrictions": {
+      "whitelist-only": true,
+      "parameter-validation": true,
+      "output-filtering": true
+    }
+  }
+}
