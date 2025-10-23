@@ -1,0 +1,29 @@
+{
+  "$schema": "https://air-governance-framework.finos.org/calm/control-requirement",
+  "$id": "https://air-governance-framework.finos.org/calm/AIR-DET-021",
+  "control-id": "AIR-DET-021",
+  "control-name": "Agent Decision Audit and Explainability",
+  "category": "Detective",
+  "description": "Comprehensive audit trail and explainability for agent decisions and actions",
+  "reference-url": "https://air-governance-framework.finos.org/mitigations/mi-21_agent-decision-audit-and-explainability.html",
+  "threats-mitigated": ["AIR-OP-027"],
+  "implementation-requirements": {
+    "audit-logging": {
+      "decision-points": true,
+      "tool-invocations": true,
+      "context-capture": true,
+      "immutable-storage": true,
+      "retention-days": 365
+    },
+    "explainability": {
+      "reasoning-capture": true,
+      "confidence-scores": true,
+      "source-attribution": true
+    },
+    "monitoring": {
+      "real-time-alerts": true,
+      "anomaly-detection": true,
+      "drift-detection": true
+    }
+  }
+}

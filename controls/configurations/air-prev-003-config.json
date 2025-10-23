@@ -1,0 +1,22 @@
+{
+  "$schema": "https://air-governance-framework.finos.org/calm/control-requirement",
+  "$id": "https://air-governance-framework.finos.org/calm/AIR-PREV-003",
+  "control-id": "AIR-PREV-003",
+  "control-name": "Model Access Control",
+  "category": "Preventative",
+  "description": "Implement strong access controls and authentication for AI model access",
+  "reference-url": "https://air-governance-framework.finos.org/mitigations/mi-3_model-access-control.html",
+  "threats-mitigated": ["AIR-SEC-001"],
+  "implementation-requirements": {
+    "authentication": {
+      "methods": ["mTLS", "OAuth2", "API-Key"],
+      "mfa-required": true,
+      "session-timeout-minutes": 30
+    },
+    "authorization": {
+      "rbac-enabled": true,
+      "attribute-based": true,
+      "policy-engine": "OPA"
+    }
+  }
+}
